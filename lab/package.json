@@ -1,0 +1,16 @@
+{
+  "name": "layer-motion-check",
+  "private": true,
+  "license": "MIT",
+  "type": "module",
+  "scripts": {
+    "test": "node --test smoke.test.mjs",
+    "demo": "node portrait.mjs ../demo/anger/input.png ../demo/anger/guide.json"
+  },
+  "dependencies": {
+    "@ikijs/editor": "0.44.0",
+    "@ikijs/engine": "0.16.0",
+    "@ikijs/format": "0.15.0",
+    "@webtoon/psd": "0.4.0"
+  }
+}

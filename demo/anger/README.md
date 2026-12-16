@@ -1,0 +1,55 @@
+# 《愤怒入场》从单图到 Unity
+
+这张图把人物、红色弧线和灰黑色背景合在了一起。人物侧着头，白色衣服又比脸占据更多画面。直接运行自动定位时，系统把衣服当成了脸。
+
+[原始 PNG](input.png) · [2D 木偶实录](puppet.mp4) · [2.5D 立绘实录](turn.mp4) · [素材说明](NOTICE.md)
+
+![愤怒入场原图](input.png)
+
+## 看两个动作的区别
+
+下载仓库后，用浏览器打开本目录的 `index.html`，保留同目录的 PNG 和两段 MP4。点「脸部特写」看眼皮和发梢，点「分层定位」看自动框与人工参考框。空格暂停，左右方向键逐帧切换。
+
+| 观察位置 | 木偶动作 `glare` | 立绘动作 `parallax` |
+| --- | --- | --- |
+| 头部 | 围绕颈部支点旋转 | 脸、眼睛和嘴在转头时有不同的位移 |
+| 发梢 | 随头部整体移动 | 左侧发梢额外摆动 |
+| 躯干 | 通过骨骼倾斜和缩放表现呼吸 | 顶点随高度变化，靠近画面底部的位移减小 |
+| 红色弧线和愤怒符号 | 独立控制 | 独立控制 |
+
+## 怎么复现
+
+按[快速开始](../../README.md#快速开始)准备依赖。在仓库根目录运行 `npm --prefix lab run demo`。在终端查找 `Output` 即可看到本次运行目录。程序读取 [guide.json](guide.json) 中的轮廓、旋转支点和眼线角度。分层阈值和动作幅度也针对这张画调整过，直接替换图片需要重做标注。
+
+| 生成文件 | 用途 |
+| --- | --- |
+| `parts/*.png` 和 `parts/layout.json` | 八个裁切部件和它们在原画布上的坐标 |
+| `baseline.json` 和 `check.json` | 初始定位、图集检查、首尾坐标和运动幅度 |
+| `puppet.rigby` 和 `turn.rigby` | 可以在 Rigby2D 中继续编辑的两版动作 |
+| `portrait.iki` | 包含躯干、头部、双眼和嘴的五层参数模型。最终特效和部分动作在后续烘焙时加入 |
+| `puppet`、`turn` 各自的 `.json`、`.atlas` 和 `.png` | 导入 Unity 的两组运行时文件 |
+
+## Unity 复测
+
+1. 使用独立空白 Unity 工程。本例使用 Unity 6000.3.24f1 和内置渲染管线。通过 Package Manager 的 Git URL 选项安装 [Rigby2D v0.6.2](https://github.com/jaisurya-dev-art/rigby2d/blob/v0.6.2/runtimes/unity/com.rigby2d.unity/README.md)。
+
+   ```text
+   https://github.com/jaisurya-dev-art/rigby2d.git?path=/runtimes/unity/com.rigby2d.unity#v0.6.2
+   ```
+
+2. 仅将上表最后一行的六个运行时文件放入 `Assets/Anger/`。等待图集导入完成。在空场景中拖入任意一个 `.atlas`，选对应的动画，勾选循环。两版都带背景，放在同一位置会互相遮挡。
+3. 使用 4∶3 画幅，正交相机位于 (0, 0, -10)，Size 设为 5.43。进入播放模式。
+
+要执行批处理检查，可将 [Editor 脚本](../../lab/unity/Editor)复制到该测试工程的 `Assets/Editor/`。关闭编辑器后，从命令行运行以下命令。将 `<Unity>` 替换为编辑器程序路径，`<Project>` 替换为测试工程路径。第一个脚本会创建或覆盖测试工程内的两个同名 Prefab，并将帧序列写入 `Temp/LayerMotion/`。第二个脚本自动进出播放模式，检查两个 Prefab 的顶点是否移动，执行结束后退出编辑器。
+
+```sh
+"<Unity>" -batchmode -projectPath "<Project>" -executeMethod RenderCheck.Run -quit -logFile render.log
+"<Unity>" -batchmode -projectPath "<Project>" -executeMethod PlaybackCheck.Run -logFile playback.log
+```
+
+## 这次实测发现了什么
+
+- 自动脸框左上角为 (826, 467)，人工参考框为 (904, 253)，两框无交集。人工标注后拆出背景、红弧、身体、含头发的头部、双眼、嘴和愤怒符号，共八层。
+- 原始脸部网格会裁掉左侧发梢。换成覆盖整张头部纹理的网格后，两个版本在 Unity 中渲染的第 0 帧与输入图的 RGB 完全一致。此对比使用编码前的 PNG。
+- 每版检查 61 个姿态，首尾顶点最大差值为 0。两版在 Unity 播放模式中重新加载 Prefab 后都能自动播放。实录各 4 秒、120 帧、1448 × 1086，无音轨。
+- 闭眼时眼线有压缩感，红色符号边缘和头发遮挡处偶有残影。隐藏区域使用邻近颜色填充。没有补画口腔，也未运行 See-through 推理。

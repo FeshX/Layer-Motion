@@ -1,0 +1,85 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>愤怒入场 · 动作对照</title>
+<style>
+*{box-sizing:border-box}body{background:#141416;color:#f3f1eb;margin:0;font:15px/1.55 "Microsoft YaHei UI","PingFang SC",sans-serif}
+main{max-width:1520px;width:94vw;margin:auto;padding:3vh 0}header,nav,footer,.bar,figcaption{display:flex;align-items:center;justify-content:space-between;gap:12px}header{margin-bottom:2.7vh;flex-wrap:wrap}h1{font-size:clamp(22px,2.4vw,38px);font-weight:650;letter-spacing:.03em;margin:0}h1 small{font-size:.46em;color:#aaa8b0;font-weight:400;margin-left:14px}
+strong{font-weight:600}small,footer,time,.num{font:13px/1.5 Consolas,monospace;letter-spacing:.03em;color:#a7a4ae}.num{color:#ff6456;margin-right:10px}nav{gap:0;padding:4px;border:1px solid #424044;border-radius:8px}button{border:none;background:transparent;color:#c8c6cd;font:inherit;cursor:pointer;padding:7px 16px;border-radius:5px}button.active{color:#f7f6f3;background:#48464b}button:hover{background:#383639}.panel{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+figure{margin:0;min-width:0}figcaption{padding:10px 0 12px}figcaption span:last-child{color:#99969e;font-size:13px}.stage{overflow:hidden;aspect-ratio:4/3;border-radius:6px;position:relative;background:#211e23}video{width:100%;display:block;transform-origin:0 0;object-fit:cover}
+.focus video{transform:translate(-137%,-48%) scale(2.8)}
+.bar{padding:20px 0;gap:18px;border-bottom:1px solid #363438}#play{background:#ff594b;color:#151215;min-width:82px;font-weight:600}#play:hover{background:#ff7368}
+input{flex:1;min-width:30px;accent-color:#ff594b}#diagnosis{max-width:925px;margin:auto}#diagnosis img{width:100%;display:block}svg{position:absolute;inset:0;width:100%;height:100%}footer{padding:18px 0;flex-wrap:wrap;font-family:inherit}footer span:last-child{font-family:Consolas,monospace}.issue{color:#ff9187}.ok{color:#96f3bc}
+[hidden]{display:none!important}button:focus-visible{outline:2px solid #ff594b}
+@media(max-width:750px){.panel{grid-template-columns:1fr;gap:5px}figcaption{padding:4px 0 7px}.bar{gap:8px;position:sticky;bottom:0;background:#141416;padding:12px 0}button{padding:6px 10px}#play{min-width:58px}nav{font-size:13px}header{margin-bottom:10px}main{padding-top:14px}time{font-size:11px}}
+</style>
+<main>
+<header><h1>愤怒入场<small>Unity 动作对照</small></h1>
+<nav aria-label="查看模式"><button class="active" data-mode="wide">完整构图</button><button data-mode="face">脸部特写</button><button data-mode="box">分层定位</button></nav>
+</header>
+<section class="panel" id="panel">
+<figure><figcaption><strong><span class="num">01</span>2D 木偶</strong><span>点头 · 身体摆动</span></figcaption>
+<div class="stage"><video muted playsinline loop preload="auto" src="puppet.mp4"></video></div></figure>
+<figure><figcaption><strong><span class="num">02</span>2.5D 立绘</strong><span>转头视差 · 发梢摆动</span></figcaption>
+<div class="stage"><video muted playsinline loop preload="auto" src="turn.mp4"></video></div></figure>
+</section>
+<section hidden id="diagnosis">
+<figcaption><span class="issue">自动识别 · 把上衣当成脸</span><span><b class="ok">人工标注 · 实际脸部</b></span></figcaption>
+<div class="stage"><img alt="原图上校正前后的脸框位置" src="input.png">
+<svg viewBox="0 0 1448 1086" fill="none" stroke-width="5"><rect x="826" y="467" width="305" height="294" stroke="#ff574c" stroke-dasharray="16 8"/><rect x="904" y="253" width="207" height="187" stroke="#38fc95"/></svg></div>
+<p>自动脸框与人工参考框的重叠率为 0。两份动画均使用人工校正的部件轮廓和关节点。</p>
+</section>
+<div class="bar" id="bar"><button id="play">播放</button><input type="range" aria-label="进度" min="0" max="119" step="1" value="0"><time>0.00 / 4.00 s</time><button id="speed">1×</button></div>
+<footer><span id="note">空格暂停或播放，方向键逐帧查看。留意闭眼时的眼线、左侧发梢和红色符号边缘。</span><span>1448 × 1086　/　30 FPS　/　UNITY 6.3</span></footer>
+</main>
+<script>
+const $=selector=>document.querySelector(selector), videos=[...document.querySelectorAll('video')];
+const [a,b]=videos, slider=$('input'), panel=$('#panel'),bar=$('#bar'), diag=$('#diagnosis');
+let playing=false, targetRate=1, before=false;
+function paint(t){
+  slider.value=Math.min(119,Math.floor(t*30+.001));
+  $('time').textContent=t.toFixed(2)+' / 4.00 s';
+}
+function seek(f){
+  const t=((f+120)%120)/30;
+  videos.forEach(v=>{v.currentTime=t;});
+  paint(t);
+}
+function pause(){
+  playing=false;videos.forEach(v=>v.pause());$('#play').textContent='播放';
+}
+function play(){
+  playing=true;
+  b.currentTime=a.currentTime;
+  $('#play').textContent='暂停';
+  Promise.all(videos.map(v=>v.play())).catch(()=>{if(playing)pause()});
+}
+function toggle(){playing?pause():play()}
+function tick(){
+  if(playing){
+    if(Math.abs(a.currentTime-b.currentTime)>.05&&b.readyState>=2)b.currentTime=a.currentTime;
+    paint(a.currentTime);
+  }
+  requestAnimationFrame(tick);
+}
+$('#play').onclick=toggle;
+slider.oninput=()=>{pause();seek(+slider.value)};
+$('#speed').onclick=()=>{targetRate=targetRate===1 ? 0.5 : 1;videos.forEach(v=>v.playbackRate=targetRate);$('#speed').textContent=targetRate+'×'};
+document.querySelectorAll('nav button').forEach(button=>button.onclick=()=>{
+  const mode=button.dataset.mode;
+  document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('active',b===button));
+  if(mode==='box'&&diag.hidden){before=playing;pause()}
+  if(mode!=='box'&&!diag.hidden&&before)play();
+  panel.hidden=bar.hidden=mode==='box';diag.hidden=!panel.hidden;
+  panel.classList.toggle('focus',mode==='face');
+});
+document.addEventListener('keydown',e=>{
+  if(!diag.hidden)return;
+  if(e.code==='Space'&&!e.repeat){e.preventDefault();toggle()}
+  if(e.key==='ArrowLeft'||e.key==='ArrowRight'){e.preventDefault();pause();seek(+slider.value+(e.key==='ArrowLeft'?-1:1))}
+});
+videos.forEach(v=>v.muted=true);
+tick();play();
+</script>
+</html>
