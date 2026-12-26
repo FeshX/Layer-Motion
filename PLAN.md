@@ -55,7 +55,11 @@
 
 [原生模型工作流](lab/easy/README.md)通过[插件清单](lab/plugins/README.md)分派桌面和 Agent 命令。制作插件作为独立进程运行，用户自行配置 Easy、THA4 和运行库。通用图片默认手工回填。已有 PSD 可直接做边缘和分层检查。编译后检查姿态、眼口、物理和 VTS 模拟报告。公开版内置静态审查图浏览，实时预览可用自备脚本扩展。[独立弹簧](lab/easy/MOTION.md)用于展示和交互预演，模型内物理由外接工具生成。
 
-### 后续实验　从单图重建网格
+### 模式 D　3D 浮雕
+
+[relief 插件](lab/plugins/README.md#3d-浮雕)直接读取 Easy 分层原稿和清单。它根据各部位估算正面曲率，建立带原画 UV 的网格。WebGL 2 预览支持转动、眨眼、呼吸、发梢摆动与图层间距检查，静态 GLB 导出保留网格和纹理。适用范围是小角度观察正面立绘。大角度可能露出交界处的补色。
+
+### 后续实验　从单图重建完整网格
 
 候选为 [TripoSR](https://github.com/VAST-AI-Research/TripoSR) 单图转静态网格 → 人工检查背面、薄片与手指 → [Mesh2Motion](https://github.com/Mesh2Motion/mesh2motion-app) 对齐骨架和动作 → [UniVRM / UniGLTF](https://github.com/vrm-c/UniVRM) 导入 Unity。TripoSR 的[权重卡](https://huggingface.co/stabilityai/TripoSR)标注 MIT。先验证 GLB 的材质、缩放和关节。制作 VRM 还要检查人形骨骼、表情和元数据。该分支未运行。
 

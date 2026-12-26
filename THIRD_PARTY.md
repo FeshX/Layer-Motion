@@ -13,6 +13,10 @@
 
 Git 提交号在 [setup.mjs](lab/setup.mjs)，npm 版本、完整性和许可在 [package-lock.json](lab/package-lock.json)。四个 npm 包均核对了包内 LICENSE。Git、Node、.NET SDK 和 Unity 是另外安装的工具。
 
+## 3D 浮雕与原生模型
+
+[浮雕预览](lab/plugins/README.md#3d-浮雕)使用 Python 标准库、浏览器 WebGL 2 和本项目的静态 GLB 写入程序。See Through Studio 是本项目的展示名称。上游 See-through 推理项目没有随此版本分发。两个原生 Live2D 录屏展示本机外接工具的运行结果。角色原稿、专用标注、模型、完整纹理和实时渲染器均不随包分发。
+
 ## 原生 Live2D 外部工具
 
 - [EasyVtuberLive2D 对照版本](https://github.com/yuyuyzl/EasyVtuberLive2D/tree/15f60358a878a5ebeaee89d645e5e307fd337067) 的仓库根目录未见独立许可文件。[上游说明](https://github.com/yuyuyzl/EasyVtuberLive2D/blob/15f60358a878a5ebeaee89d645e5e307fd337067/README.md)提到 THA4 与 Core 的许可，未据此认定 Easy 本身采用 MIT。公开仓库只提供本项目编写的接口，以独立进程调用使用者自行取得的工具。未包含 Easy 的脚本、提示文档、便携包或专用标注。
@@ -29,7 +33,7 @@ Git 提交号在 [setup.mjs](lab/setup.mjs)，npm 版本、完整性和许可在
 
 ## 发布检查
 
-1. 仓库包含原创文件、依赖说明、锁文件、测试和指定的[演示素材](demo/anger/NOTICE.md)。其余输入、工作目录、模型权重和生成的工程保留在本地。提交前用 `git diff --cached --name-only` 检查暂存区。
+1. 仓库包含原创文件、依赖说明、锁文件、测试和指定的[鲸尾角色录屏](demo/whale/NOTICE.md)及[平面动画样例](demo/anger/NOTICE.md)。其余输入、工作目录、模型权重和生成的工程保留在本地。提交前用 `git diff --cached --name-only` 检查暂存区。
 2. 若复制第三方 MIT 源码、打包 JS 或分发含这些实现的二进制，保留对应版权及完整许可文本，按实际构建产物生成随包通知。此清单只提供来源，不能替代许可全文。参见 [MIT 正文](https://opensource.org/license/mit)。
 3. 特别复查 Rigby2D 的[第三方清单](https://github.com/jaisurya-dev-art/rigby2d/blob/v0.6.2/THIRD_PARTY_NOTICES.md)和[商标说明](https://github.com/jaisurya-dev-art/rigby2d/blob/v0.6.2/TRADEMARKS.md)。完整编辑器含 Pyodide、CPython 等组件，展示资产另有授权。本仓库未包含其演示角色。
 4. 依赖升级时重新核对代码、嵌入库、字体、图标、模型和样例。项目的 MIT 许可不授予用户输入图片、他人角色形象或品牌的权利。

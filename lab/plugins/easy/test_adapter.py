@@ -38,7 +38,7 @@ class AdapterTests(unittest.TestCase):
         sums = self.job/"SHA256SUMS.txt"
         sums.write_text(run.sha(other)+"  ../external.py\n")
         with mock.patch.object(run,"MANIFEST_HASH",run.sha(sums)):
-            with self.assertRaisesRegex(ValueError,"路径"):
+            with self.assertRaisesRegex(ValueError,"路径|path"):
                 run.verify(self.job)
 
     def test_id(self):
@@ -89,7 +89,7 @@ class AdapterTests(unittest.TestCase):
     def test_custom_guide_is_specific_to_reference(self):
         file = self.root/"wrong.jpg"
         file.write_bytes(b"alien drawing")
-        with self.assertRaisesRegex(ValueError,"不匹配"):
+        with self.assertRaisesRegex(ValueError,"不匹配|does not match"):
             run.guided(SimpleNamespace(action="image",guide="custom",job=self.root/"new",tag="custom",image=file))
         self.assertFalse((self.root/"new").exists())
 
@@ -99,7 +99,7 @@ class AdapterTests(unittest.TestCase):
         psd.write_bytes(b"original")
         args = SimpleNamespace(job=self.job,tag="custom",reviewed_psd=run.sha(psd))
         psd.write_bytes(b"changed")
-        with mock.patch.object(run,"run") as child, self.assertRaisesRegex(ValueError,"摘要"):
+        with mock.patch.object(run,"run") as child, self.assertRaisesRegex(ValueError,"摘要|digest"):
             run.compile_model(args)
         child.assert_not_called()
 
@@ -115,7 +115,7 @@ class AdapterTests(unittest.TestCase):
         psd.write_bytes(b"revision")
         with mock.patch.object(run,"run") as child:
             for command in (["pack",str(self.job),"--reviewed"],["preview",str(self.job)]):
-                with mock.patch("sys.argv",["run.py",*command,"--tag","a"]), self.assertRaisesRegex(ValueError,"不符"):
+                with mock.patch("sys.argv",["run.py",*command,"--tag","a"]), self.assertRaisesRegex(ValueError,"不符|does not match"):
                     run.main()
             child.assert_not_called()
 
@@ -130,10 +130,10 @@ class AdapterTests(unittest.TestCase):
         report.parent.mkdir()
         args = (psd,manifest,self.root/"original.png",self.job,"a")
         with mock.patch.object(run,"run") as child:
-            with self.assertRaisesRegex(ValueError,"已精修"):
+            with self.assertRaisesRegex(ValueError,"已精修|refined"):
                 run.refine(*args)
             run.save(report,dict(stamp,roundtrip=True,psd_sha256="wrong"))
-            with self.assertRaisesRegex(ValueError,"不匹配"):
+            with self.assertRaisesRegex(ValueError,"不匹配|does not match"):
                 run.refine(*args)
             child.assert_not_called()
             run.save(report,dict(stamp,roundtrip=True,psd_sha256=run.sha(psd)))
@@ -161,7 +161,7 @@ class AdapterTests(unittest.TestCase):
         self.assertEqual(run.select_guide("abc","auto"),("sample",script.resolve()))
         self.assertIsNone(run.select_guide("different","auto"))
         self.assertIsNone(run.select_guide("abc","off"))
-        with self.assertRaisesRegex(ValueError,"不匹配"):
+        with self.assertRaisesRegex(ValueError,"不匹配|does not match"):
             run.select_guide("abc","missing")
 
     def test_static_preview_skips_private_renderer_and_runtime(self):

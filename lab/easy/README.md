@@ -1,11 +1,14 @@
 # 原生模型与图片审查
 
-[返回 Layer Motion](../../README.md) · [插件接口](../plugins/README.md) · [离线风铃](index.html) · [第三方许可](../../THIRD_PARTY.md) · [上游项目](https://github.com/yuyuyzl/EasyVtuberLive2D)
+[返回 See Through Studio](../../README.zh-CN.md) · [插件接口](../plugins/README.md) · [离线风铃](index.html) · [第三方许可](../../THIRD_PARTY.md) · [上游项目](https://github.com/yuyuyzl/EasyVtuberLive2D)
 
 ## 先试用
 
-Windows 双击 [Start Layer Motion.cmd](../../Start%20Layer%20Motion.cmd)，或在仓库根目录运行 `python lab/easy/studio.py`。需要 Python 3.10 及以上版本和 Tk。原来的 `Start EasyVtuberLive2D.cmd` 仍可用。
+Windows 双击 [Start See Through Studio.cmd](../../Start%20See%20Through%20Studio.cmd)，或在仓库根目录运行 `python lab/easy/studio.py`。需要 Python 3.10 及以上版本和 Tk。原来的 `Start EasyVtuberLive2D.cmd` 仍可用。
 
+启动后右上角可选「系统 / System」「简体中文」「English」。设置只保存到 `lab/language.local.json`，Agent 也可以设置 `SEE_THROUGH_LANG=en` 或 `SEE_THROUGH_LANG=zh`。外部工具的原始日志保留其原始语言。
+
+- **relief** 选择「打开目录」后打开包含 `p1` 的任务目录，或直接选择 `p1`。点击「生成预览」可在浏览器中切换 2D 微动与 3D 浮雕。支持拖动视角、切换全身和半身、检查网格、调整图层间距、下载静态 GLB。详见[输入限制](../plugins/README.md#3d-浮雕)。
 - **摆动实验** 可在浏览器中直接打开 [index.html](index.html)，拖动风铃或调节阻尼。它使用独立的[弹簧解算器](MOTION.md)。
 - **sheets** 选择「打开目录」和「生成预览」，直接查看指定目录里的 PNG、JPEG 和 WebP。页面只引用原图，可切换底色、搜索和放大。这里不需要 Easy、SDK 或权重。
 - **easy** 已有制作任务可选「打开任务」，选中含 `source.json` 的文件夹。「查看分层」打开透明合成和质检目录。用 `qc/tiles_400pct` 检查眼睫、虹膜和发丝边缘，用 `qc/stress_g7` 看抬头、拨动头发后有没有缺口。

@@ -13,6 +13,14 @@ import sys
 import tempfile
 
 HERE = Path(__file__).resolve().parent
+EN = (json.loads((HERE/"en.json").read_text(encoding="utf8"))
+      if os.environ.get("SEE_THROUGH_LANG")=="en" else {})
+
+
+def tr(message):
+    return EN.get(message,message)
+
+
 LAB = HERE.parents[1]
 ROOT = LAB.parent
 BUNDLE = ROOT / "third_party_local" / "EasyVtuberLive2D-portable"
@@ -41,18 +49,18 @@ def save(path, value):
 def verify(folder):
     sums = folder / "SHA256SUMS.txt"
     if sha(sums) != MANIFEST_HASH:
-        raise ValueError("未知便携包版本。请检查来源和文件清单。")
+        raise ValueError(tr("未知便携包版本。请检查来源和文件清单。"))
     checked, missing = 0, []
     for line in sums.read_text(encoding="utf-8-sig").splitlines():
         digest, rel = line.split("  ", 1)
         f = (folder/rel).resolve()
         if not f.is_relative_to(folder.resolve()):
-            raise ValueError("无效清单路径")
+            raise ValueError(tr("无效清单路径"))
         if rel == "README.md" and not f.exists():
             missing.append(rel)
             continue
         if sha(f) != digest:
-            raise ValueError("校验失败 " + rel)
+            raise ValueError(tr("校验失败 ") + rel)
         checked += 1
     return dict(checked=checked, missing_docs=missing)
 
@@ -61,7 +69,7 @@ def install_portable(args):
     # Windows 11 ships bsdtar with 7z support. Only extract the exact pinned
     # archive into a fresh directory. Never source env.ps1 or run setup hooks.
     if sha(args.archive) != ARCHIVE_HASH:
-        raise ValueError("便携包 SHA-256 不匹配，请使用已验证版本。")
+        raise ValueError(tr("便携包 SHA-256 不匹配，请使用已验证版本。"))
     if not BUNDLE.exists():
         BUNDLE.parent.mkdir(parents=True, exist_ok=True)
         with tempfile.TemporaryDirectory(dir=BUNDLE.parent) as tmp:
@@ -80,7 +88,7 @@ def find_scripts(root):
     for scripts in (root/"skill"/"easyvtuber-live2d"/"scripts",root/"scripts",root):
         if (scripts/"workflow.py").is_file():
             return scripts
-    raise ValueError("找不到 workflow.py。请用 setup --home 指定工具根目录或 scripts 目录。")
+    raise ValueError(tr("找不到 workflow.py。请用 setup --home 指定工具根目录或 scripts 目录。"))
 
 
 def setup(args):
@@ -137,14 +145,14 @@ def run(script, *argv, manual=None):
     if errors:
         print(errors, end="", file=sys.stderr)
     if result.returncode in (3221225477,-1073741819):
-        raise ValueError(f"{script} 的原生库发生访问冲突 (0xC0000005)。请检查计算环境，"
-                         "重新运行 doctor --test。重建时用 --build 指定新目录。")
+        raise ValueError(script+tr(" 的原生库发生访问冲突 (0xC0000005)。请检查计算环境，"
+                         "重新运行 doctor --test。重建时用 --build 指定新目录。"))
     result.check_returncode()
 
 
 def validate_tag(tag):
     if not isinstance(tag, str) or not TAG.fullmatch(tag):
-        raise ValueError("角色 ID 仅使用英文字母、数字、下划线和连字符。")
+        raise ValueError(tr("角色 ID 仅使用英文字母、数字、下划线和连字符。"))
     return tag
 
 
@@ -184,11 +192,11 @@ def refine(psd, manifest, original, job, tag):
         report = evidence/"report.json"
         composite = psd.with_name(psd.stem+"_closed_mouth_composite.png")
         if not report.is_file() or not composite.is_file():
-            raise ValueError("此 PSD 已精修，请保留同目录的 edges 报告和合成图，或导入 raw 下的原始分层。")
+            raise ValueError(tr("此 PSD 已精修，请保留同目录的 edges 报告和合成图，或导入 raw 下的原始分层。"))
         edge = read(report)
         if (not edge.get("roundtrip") or edge.get("psd_sha256") != sha(psd)
                 or any(edge.get(k) != stage.get(k) for k in ("raw_psd_sha256","raw_manifest_sha256"))):
-            raise ValueError("精修报告与分层不匹配，请从 raw 原始分层重新导入。")
+            raise ValueError(tr("精修报告与分层不匹配，请从 raw 原始分层重新导入。"))
         dest = job/"p1"
         (dest/"edges").mkdir(parents=True)
         out_psd,out_manifest = source(job,tag)
@@ -220,7 +228,7 @@ def normalize(image, dst):
 def local_program(value):
     path = Path(value).expanduser()
     if not path.is_absolute() or path.suffix != ".py" or not path.is_file():
-        raise ValueError("本机扩展须指向绝对路径的 Python 文件")
+        raise ValueError(tr("本机扩展须指向绝对路径的 Python 文件"))
     return path.resolve()
 
 
@@ -232,7 +240,7 @@ def select_guide(digest, name):
         if item["sha256"] == digest and name in ("auto",key):
             return validate_tag(key),local_program(item["file"])
     if name != "auto":
-        raise ValueError("本机标注不匹配此图，请检查文件或选择 --guide off")
+        raise ValueError(tr("本机标注不匹配此图，请检查文件或选择 --guide off"))
     return None
 
 
@@ -246,7 +254,7 @@ def guided(args):
             args.tag = guide[0]
     tag = args.tag = args.tag or "avatar"
     if job.exists():
-        raise ValueError("请选择新的任务目录，原任务未改动。")
+        raise ValueError(tr("请选择新的任务目录，原任务未改动。"))
     runtime()
     job.mkdir(parents=True)
     if args.action == "psd":
@@ -272,7 +280,7 @@ def split_stage(args):
     job, tag = args.job, args.tag
     meta = read(job/"source.json")
     if meta["route"] != "image" or tag != meta["tag"]:
-        raise ValueError("请选择通用图片任务，保持同一角色 ID。")
+        raise ValueError(tr("请选择通用图片任务，保持同一角色 ID。"))
     work, p0 = job/"p1"/"work", job/"p0"/"art.png"
     if args.action == "ownership":
         run("review_plan",work,args.plan.resolve())
@@ -283,7 +291,7 @@ def split_stage(args):
     if args.model:
         options += ["--model", args.model]
     if args.backend in ("openai","gemini") and not args.model:
-        raise ValueError("请显式传入 --model。")
+        raise ValueError(tr("请显式传入 --model。"))
     wait = job if args.backend == "manual" else None
     if args.action == "plan":
         if args.color_id:
@@ -293,7 +301,7 @@ def split_stage(args):
         if args.action == "bangs":
             options += ["--stop-after","wave1a"]
         elif not (work/"w1_hair_m0_review.png").is_file():
-            raise ValueError("请先运行 bangs 并检查前发总成。")
+            raise ValueError(tr("请先运行 bangs 并检查前发总成。"))
         if args.only:
             options += ["--only", *args.only]
         run("p1_pipeline",*options,"--out-dir",job/"p1","--tag",tag,manual=wait)
@@ -306,11 +314,11 @@ def compile_model(args):
     psd, _ = source(job,tag)
     digest = sha(psd)
     if digest != args.reviewed_psd.lower():
-        raise ValueError("复核的 PSD 摘要与当前文件不符。")
+        raise ValueError(tr("复核的 PSD 摘要与当前文件不符。"))
     if not 0 < args.gpu_fraction <= 1:
-        raise ValueError("--gpu-fraction 必须大于 0 且不超过 1")
+        raise ValueError(tr("--gpu-fraction 必须大于 0 且不超过 1"))
     if (job/args.build).exists():
-        raise ValueError("构建目录已存在，请用 --build 指定新目录。")
+        raise ValueError(tr("构建目录已存在，请用 --build 指定新目录。"))
     options = ["--profile",args.profile or job/"fit.json","--reviewed-psd",digest,
                "--gpu-fraction",args.gpu_fraction,"--transbrow",args.transbrow]
     if args.rig:
@@ -328,10 +336,10 @@ def preview(job, build, tag, variant, static=False):
         subprocess.run([python_exe(),str(local_program(program)),job,build/"p3"/("model_"+tag),tag,out],
                        env=env,check=True)
         if not out.is_file() or old==out.stat().st_mtime_ns:
-            raise ValueError("预览扩展没有写入新的 HTML")
+            raise ValueError(tr("预览扩展没有写入新的 HTML"))
     else:
         warnings = variant.get("soft_blocking") or []
-        note = "请复核 · " + "、".join(map(str,warnings)) if warnings else "静态审查图 · 仍需在 VTube Studio 中实机检查"
+        note = tr("请复核 · ") + "、".join(map(str,warnings)) if warnings else tr("静态审查图 · 仍需在 VTube Studio 中实机检查")
         # Use the bundled contact sheet plugin in a fresh process. Publish the
         # result under the Easy output path without changing the active gallery.
         out.parent.mkdir(parents=True,exist_ok=True)
@@ -345,21 +353,21 @@ def preview(job, build, tag, variant, static=False):
 
 
 def main():
-    p = argparse.ArgumentParser(description="Layer Motion · EasyVtuberLive2D")
+    p = argparse.ArgumentParser(description="See Through Studio · EasyVtuberLive2D")
     sub = p.add_subparsers(dest="action",required=True)
-    ins = sub.add_parser("setup",help="验证并接入本地便携包")
+    ins = sub.add_parser("setup",help=tr("验证并接入本地便携包"))
     location = ins.add_mutually_exclusive_group()
     location.add_argument("archive",type=Path,nargs="?")
-    location.add_argument("--home",type=Path,help="自备 Easy 目录或含 workflow.py 的 scripts 目录")
+    location.add_argument("--home",type=Path,help=tr("自备 Easy 目录或含 workflow.py 的 scripts 目录"))
     ins.add_argument("--python",type=Path)
-    sub.add_parser("doctor", help="运行环境检查").add_argument("--test", action="store_true")
+    sub.add_parser("doctor", help=tr("运行环境检查")).add_argument("--test", action="store_true")
     for name in ("image","plan","ownership","bangs","layers","psd","build","pack","preview","status"):
         s = sub.add_parser(name)
         s.add_argument("job",type=Path)
         s.add_argument("--tag",type=validate_tag)
         if name == "image":
             s.add_argument("image",type=Path)
-            s.add_argument("--guide",default="auto",type=validate_tag,help="auto / off / 本机标注 ID")
+            s.add_argument("--guide",default="auto",type=validate_tag,help=tr("auto / off / 本机标注 ID"))
             s.add_argument("--tier",choices=["head","fullbody"],default="fullbody")
         if name == "ownership":
             s.add_argument("plan",type=Path)
@@ -382,7 +390,7 @@ def main():
             s.add_argument("--transbrow",choices=["auto","yes","no"],default="no")
             s.add_argument("--rig",type=Path)
         if name == "preview":
-            s.add_argument("--static",action="store_true",help="只看审查图，跳过预览扩展")
+            s.add_argument("--static",action="store_true",help=tr("只看审查图，跳过预览扩展"))
         if name == "pack":
             s.add_argument("--reviewed",action="store_true",required=True)
     if len(sys.argv)>1 and sys.argv[1]=="_matte":
@@ -407,17 +415,17 @@ def main():
     result = job/getattr(args,"build","build")/"result.json"
     if args.action in ("preview","pack"):
         if not result.is_file():
-            raise ValueError("还没有构建报告，请等待蒸馏和模型检查完成。")
+            raise ValueError(tr("还没有构建报告，请等待蒸馏和模型检查完成。"))
         report = read(result)
         if report["source_sha256"] != fingerprints(job,tag) or tag not in report["variants"]:
-            raise ValueError("模型与当前分层不符，请选择匹配的版本或重新构建。")
+            raise ValueError(tr("模型与当前分层不符，请选择匹配的版本或重新构建。"))
         variant = report["variants"][tag]
         if not isinstance(variant.get("hard_failures"),list) or variant["hard_failures"]:
-            raise ValueError("模型存在硬错误或报告不完整，请检查 result.json。")
+            raise ValueError(tr("模型存在硬错误或报告不完整，请检查 result.json。"))
         if args.action == "pack" and (variant.get("soft_blocking") != [] or variant.get("vts_sim_passed") is not True
                 or variant.get("audit_failures") != [] or variant.get("extended_failures") != []
                 or (variant.get("gate_bypass") or {}).get("bypassed")):
-            raise ValueError("模型尚未通过全部审查，请核对 result.json。")
+            raise ValueError(tr("模型尚未通过全部审查，请核对 result.json。"))
     if args.action in ("psd","image"):
         guided(args)
         tag = args.tag
@@ -433,12 +441,12 @@ def main():
         build = job/args.build
         target = job/"release" if args.build == "build" else build/"release"
         if (target/(tag+"_VTS.zip")).exists():
-            raise ValueError("已有同名模型包，请保留原版本并另建构建目录。")
+            raise ValueError(tr("已有同名模型包，请保留原版本并另建构建目录。"))
         run("package_vts","--model-dir",build/"p3"/("model_"+tag),
             "--audit",build/"review"/tag/"audit.json","--reviewed","--out",target)
     psd, manifest = source(job,tag)
     if not job.is_dir():
-        raise ValueError("任务目录不存在。")
+        raise ValueError(tr("任务目录不存在。"))
     state = dict(job=str(job),tag=tag)
     if preview_path:
         state["preview"] = str(preview_path)

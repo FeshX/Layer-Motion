@@ -11,6 +11,14 @@ python lab/easy/run.py --plugin sheets status demo/anger
 python lab/easy/run.py --plugin sheets preview demo/anger
 ```
 
+## 3D 浮雕
+
+`python lab/easy/run.py --plugin relief preview "D:/art/job"` 会查找 `p1/<tag>.psd` 和 `p1/layers_manifest_<tag>.json`。也可以传入 `p1` 目录。多份清单请加 `--tag 角色ID`。命令仅需要 Python 标准库，显示需要 WebGL 2。可用 `status` 检查输入。
+
+当前读取 Easy 制作流程导出的未压缩、普通混合、图层不透明度为 100% 的扁平 8 位 RGB PSD。像素可包含透明度。清单须与 PSD 的画布、顺序和各层边界对应，包含 `face_base`。任意命名的 PSD、RLE 压缩、PSB、智能对象和任意剪贴组尚未支持。单个文件上限 512 MiB。
+
+按图层角色生成弯曲网格和 UV，保留前后层次，模拟眨眼、呼吸和头发摆动。显示模式可左右各转 28°，超出原画的遮挡区可能露出接缝。静态 GLB 记录中性姿态的正面曲面与纹理，不保存预览时间轴、间距或镜头设置。不同查看器的半透明排序可能不同。预览页与 GLB 内嵌立绘数据，请妥善保管。
+
 ## 添加本机插件
 
 在仓库外创建一个文件夹，例如 `D:/tools/file-count/`，将以下两份文件放在同一目录。

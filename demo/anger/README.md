@@ -22,7 +22,16 @@
 
 ## 怎么复现
 
-按[快速开始](../../README.md#快速开始)准备依赖。在仓库根目录运行 `npm --prefix lab run demo`。在终端查找 `Output` 即可看到本次运行目录。程序读取 [guide.json](guide.json) 中的轮廓、旋转支点和眼线角度。分层阈值和动作幅度也针对这张画调整过，直接替换图片需要重做标注。
+准备 Git、Node.js 24、.NET 10 SDK 和 Python 3.10+。首次安装需要联网。在仓库根目录运行下列命令。
+
+```sh
+node lab/setup.mjs
+npm --prefix lab ci --ignore-scripts --no-audit --no-fund
+npm --prefix lab test
+npm --prefix lab run demo
+```
+
+在终端查找 `Output` 即可看到本次运行目录。程序读取 [guide.json](guide.json) 中的轮廓、旋转支点和眼线角度。分层阈值和动作幅度也针对这张画调整过，直接替换图片需要重做标注。
 
 | 生成文件 | 用途 |
 | --- | --- |

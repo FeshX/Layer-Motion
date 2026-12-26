@@ -30,7 +30,7 @@
   }
 
   function labels() {
-    byId('pause').textContent = playing?'暂停':'播放';
+    byId('pause').textContent = T(playing?'暂停':'播放');
     byId('windOut').value = byId('wind').value+'%';
     byId('dampOut').value = (+byId('damp').value/100).toFixed(2);
     byId('speedOut').value = (+byId('speed').value/100).toFixed(2)+' ×';
@@ -94,6 +94,7 @@
     if(input.id==='damp') bank.setDamping(+input.value/100);
     labels();
   };
+  window.addEventListener('ui-language',labels);
   configure();labels();
   if (playing) {
     for (let i=0;i<150;i++) {

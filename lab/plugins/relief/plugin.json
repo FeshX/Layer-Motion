@@ -1,0 +1,8 @@
+{
+  "api": 1,
+  "id": "relief",
+  "name": "3D 浮雕",
+  "input": "directory",
+  "entry": "adapter.py",
+  "actions": ["status","preview"]
+}

@@ -18,7 +18,7 @@ nav a{padding:7px 12px;border-radius:4px;color:#b3d8ff;text-decoration:none}nav 
 </style>
 <main>
 <header><h1>愤怒入场<small>Unity 动作对照</small></h1>
-<nav aria-label="查看模式"><button class="active" data-mode="wide">完整构图</button><button data-mode="face">脸部特写</button><button data-mode="box">分层定位</button><a href="../../lab/easy/index.html">风铃实验 ↗</a></nav>
+<nav aria-label="查看模式"><button class="active" data-mode="wide">完整构图</button><button data-mode="face">脸部特写</button><button data-mode="box">分层定位</button><a href="../../lab/easy/index.html">风铃实验 ↗</a><button id="language">English</button></nav>
 </header>
 <section class="panel" id="panel">
 <figure><figcaption><strong><span class="num">01</span>2D 木偶</strong><span>点头 · 七束发丝跟随</span></figcaption>
@@ -35,10 +35,12 @@ nav a{padding:7px 12px;border-radius:4px;color:#b3d8ff;text-decoration:none}nav 
 <div class="bar" id="bar"><button id="play">播放</button><input type="range" aria-label="进度" min="0" max="119" step="1" value="0"><time>0.00 / 4.00 s</time><button id="speed">1×</button></div>
 <footer><span id="note">空格暂停或播放，左右键逐帧查看。左侧发梢、红弧和岩环末端各自摆动。</span><span>1448 × 1086　/　30 FPS　/　UNITY 6.3</span></footer>
 </main>
+<script src="../../lab/web-language.js"></script>
 <script>
 const $=selector=>document.querySelector(selector), videos=[...document.querySelectorAll('video')];
 const [a,b]=videos, slider=$('input'), panel=$('#panel'),bar=$('#bar'), diag=$('#diagnosis');
 let playing=false, targetRate=1, before=false, generation=0;
+window.addEventListener('ui-language',()=>{$('#play').textContent=T(playing?'暂停':'播放')});
 function paint(t){
   slider.value=Math.min(119,Math.floor(t*30+.001));
   $('time').textContent=t.toFixed(2)+' / 4.00 s';
@@ -49,13 +51,13 @@ function seek(f){
   paint(t);
 }
 function pause(){
-  ++generation;playing=false;videos.forEach(v=>v.pause());$('#play').textContent='播放';
+  ++generation;playing=false;videos.forEach(v=>v.pause());$('#play').textContent=T('播放');
 }
 function play(){
   const token=++generation;
   playing=true;
   b.currentTime=a.currentTime;
-  $('#play').textContent='暂停';
+  $('#play').textContent=T('暂停');
   Promise.all(videos.map(v=>v.play())).catch(()=>{if(token===generation)pause()});
 }
 function toggle(){playing?pause():play()}
@@ -69,9 +71,9 @@ function tick(){
 $('#play').onclick=toggle;
 slider.oninput=()=>{pause();seek(+slider.value)};
 $('#speed').onclick=()=>{targetRate=targetRate===1 ? 0.5 : 1;videos.forEach(v=>v.playbackRate=targetRate);$('#speed').textContent=targetRate+'×'};
-document.querySelectorAll('nav button').forEach(button=>button.onclick=()=>{
+document.querySelectorAll('nav [data-mode]').forEach(button=>button.onclick=()=>{
   const mode=button.dataset.mode;
-  document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('active',b===button));
+  document.querySelectorAll('nav [data-mode]').forEach(b=>b.classList.toggle('active',b===button));
   if(mode==='box'&&diag.hidden){before=playing;pause()}
   if(mode!=='box'&&!diag.hidden&&before)play();
   panel.hidden=bar.hidden=mode==='box';diag.hidden=!panel.hidden;

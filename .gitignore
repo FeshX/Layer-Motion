@@ -67,6 +67,11 @@ EasyVtuberLive2D-portable/
 !demo/anger/turn.mp4
 !demo/anger/puppet.gif
 !demo/anger/turn.gif
+!demo/whale/idle.gif
+!demo/whale/native.gif
+!demo/whale/relief.gif
+!demo/whale/body.gif
+!demo/whale/chime.gif
 
 # Local settings
 .env

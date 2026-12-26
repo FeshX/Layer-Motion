@@ -1,11 +1,11 @@
 {
-  "name": "layer-motion-check",
-  "version": "0.2.0",
+  "name": "see-through-studio",
+  "version": "0.3.0",
   "private": true,
   "license": "MIT",
   "type": "module",
   "scripts": {
-    "test": "node --test smoke.test.mjs wind.test.mjs easy/dynamics.test.mjs && python easy/test_host.py && python plugins/easy/test_adapter.py",
+    "test": "node --test smoke.test.mjs wind.test.mjs easy/dynamics.test.mjs && python easy/test_host.py && python plugins/easy/test_adapter.py && python plugins/relief/test_relief.py",
     "easy": "python easy/run.py",
     "easy:studio": "python easy/studio.py",
     "easy:check": "python easy/run.py doctor --test",

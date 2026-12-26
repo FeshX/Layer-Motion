@@ -1,2 +1,2 @@
 @echo off
-call "%~dp0Start Layer Motion.cmd" %*
+call "%~dp0Start See Through Studio.cmd" %*

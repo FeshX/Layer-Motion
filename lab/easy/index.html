@@ -2,7 +2,7 @@
 <html lang="zh-CN">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>风铃 · Layer Motion</title>
+<title>风铃 · See Through Studio</title>
 <style>
 *{box-sizing:border-box}
 :root{color-scheme:dark;--gold:#ffd69a;--muted:#a4b9cb;--line:#ffffff22}
@@ -40,10 +40,12 @@ footer{padding:18px 0;color:var(--muted)}
  aside{padding:24px}header{padding:16px 0}.brand{font-size:16px}
  h1{font-size:27px}.hint{font-size:12px;bottom:10px}footer{font-size:11px}
 }
+header{flex-wrap:wrap}#language{font-size:13px;padding:5px 12px}header a{margin-left:auto}.legend{gap:10px}
 </style>
 <header>
-  <div class="brand"><svg viewBox="0 0 30 28" fill="none" stroke="#ffda9b" stroke-width="2.3"><path d="M2 9 15 2l13 7-13 7zM2 14l13 7 13-7M2 19l13 7 13-7"/></svg>Layer Motion</div>
+  <div class="brand"><svg viewBox="0 0 30 28" fill="none" stroke="#ffda9b" stroke-width="2.3"><path d="M2 9 15 2l13 7-13 7zM2 14l13 7 13-7M2 19l13 7 13-7"/></svg>See Through Studio</div>
   <a href="../../demo/anger/index.html" id="portrait">2D / 2.5D 演示　↗</a>
+  <button id="language">English</button>
 </header>
 <main>
   <div class="stage" aria-label="拖动风铃，松开观察各部件的回摆">
@@ -152,7 +154,8 @@ footer{padding:18px 0;color:var(--muted)}
     </div>
   </aside>
 </main>
-<footer><span>Layer Motion　/　v0.2.0</span><span>独立弹簧模拟　·　本地运行</span></footer>
+<footer><span>See Through Studio　/　v0.3.0</span><span>独立弹簧模拟　·　本地运行</span></footer>
+<script src="../web-language.js"></script>
 <script src="dynamics.js"></script>
 <script src="chime.js"></script>
 </html>

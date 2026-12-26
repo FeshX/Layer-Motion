@@ -9,6 +9,7 @@ import unittest
 from unittest import mock
 
 import run
+import language
 
 
 class HostTests(unittest.TestCase):
@@ -36,11 +37,31 @@ sys.exit(3)
             env=dict(os.environ,LAYER_MOTION_PLUGINS=str(self.config),PYTHONIOENCODING="utf-8"),
             encoding="utf8",cwd=self.root,timeout=30)
 
+    def test_language_preference_and_cli_override(self):
+        path=self.root/"language.local.json"
+        with mock.patch.object(language,"CONFIG",path), mock.patch.object(language,"choice","system"), \
+             mock.patch.object(language,"code","zh"),mock.patch.dict(os.environ,{},clear=True):
+            language.select("en")
+            self.assertEqual(language.initial(),"en")
+            self.assertEqual(language.tr("3D 浮雕"),"3D Relief")
+            os.environ["SEE_THROUGH_LANG"]="zh"
+            self.assertEqual(language.initial(),"zh")
+            self.assertEqual(run.read(path)["language"],"en")
+            with self.assertRaises(ValueError):
+                language.select("bad")
+
+    def test_system_language_and_corrupt_preferences(self):
+        path=self.root/"config.local.json"
+        path.write_text("broken")
+        with mock.patch.object(language,"CONFIG",path), mock.patch.dict(os.environ,{},clear=True), \
+             mock.patch.object(language,"system_language",return_value="en"):
+            self.assertEqual(language.resolve(language.initial()),"en")
+
     def test_discovery_is_data_only(self):
         result = self.cli("plugins")
         self.assertEqual(result.returncode,0,result.stderr)
         info = json.loads(result.stdout)
-        self.assertEqual([p["id"] for p in info["plugins"]],["easy","sheets","local"])
+        self.assertEqual([p["id"] for p in info["plugins"]],["easy","sheets","relief","local"])
         self.assertEqual(info["default"],"local")
         self.assertFalse(self.entry.with_suffix(".started").exists())
 
@@ -69,7 +90,7 @@ sys.exit(3)
         run.save(self.root/"plugin.json",self.data)
         info = json.loads(self.cli("plugins").stdout)
         self.assertEqual(info["default"],"easy")
-        self.assertEqual(len(info["plugins"]),2)
+        self.assertEqual(len(info["plugins"]),3)
 
     def test_sheets_is_offline_escapes_filenames_and_ignores_subfolders(self):
         (self.home/"a & b.PNG").touch()

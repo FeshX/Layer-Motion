@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>See Through Studio · 3D</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#0d1626;color:#eff6ff;font:15px/1.6 system-ui,sans-serif}
+header,main,footer{width:min(1200px,94%);margin:auto}
+header,footer,label,.row{display:flex;align-items:center;justify-content:space-between;gap:10px}
+header{padding:16px 0}header strong{letter-spacing:.03em;font-size:19px}
+main{display:grid;grid-template-columns:minmax(0,1fr) 310px;border-radius:20px;overflow:hidden;border:1px solid #ffffff25}
+#stage{background:radial-gradient(ellipse at 50% 45%,#3e6185,transparent 63%),linear-gradient(165deg,#101932,#243962 54%,#426886);position:relative}
+canvas{width:100%;height:clamp(560px,79vh,890px);display:block;touch-action:none;cursor:grab}
+canvas:active{cursor:grabbing}aside{padding:27px 24px;background:#16253b}
+h1{font-size:25px;line-height:1.2;overflow-wrap:anywhere;margin:.4em 0}
+small,output{color:#89e3dc;font-variant-numeric:tabular-nums}
+p,footer,#stats{color:#b2c6dd;font-size:14px}
+button{font:inherit;padding:8px 12px;background:#223754;color:inherit;border:1px solid #ffffff24;border-radius:9px;cursor:pointer}
+.row button{flex:1}button:hover{filter:brightness(1.18)}button[aria-pressed=true],#save{background:#ffd995;color:#16253b}
+#save{width:100%;margin:14px 0 0;font-weight:600}input{width:100%;margin:7px 0 17px;accent-color:#89e3dc}
+.row{margin:14px 0}footer{padding:14px 0}#error{position:absolute;left:1em;top:1em;max-width:90%;color:#fff}
+@media(max-width:760px){main{grid-template-columns:1fr}canvas{height:58svh}aside{padding:18px}header strong{font-size:16px}}
+</style>
+<header><strong>See Through Studio</strong><button id="lang">中文</button></header>
+<main>
+<div id="stage"><canvas></canvas><span id="error"></span></div>
+<aside>
+<small>WEBGL 2　 /　3D RELIEF</small><h1></h1><div id="stats"></div>
+<div class="row"><button id="front" data-en="2D idle" data-zh="2D 微动"></button><button id="depth" data-en="3D relief" data-zh="3D 浮雕"></button></div>
+<div class="row"><button id="play"></button><button id="view"></button></div>
+<label for="yaw"><span data-en="Orbit" data-zh="左右转动"></span><output id="angle"></output></label>
+<input type="range" id="yaw" min="-28" max="28" step="0.1" value="0">
+<label for="split"><span data-en="Layer spacing" data-zh="图层间距"></span><output id="gap"></output></label>
+<input type="range" id="split" min="0" max="100" value="0">
+<div class="row"><button id="grid" data-en="Mesh" data-zh="网格"></button><button id="reset" data-en="Reset" data-zh="复位"></button></div>
+<button id="save" data-en="Save static GLB" data-zh="导出静态 GLB"></button>
+<p data-en="Drag to orbit. Depth is estimated from the layer roles. The GLB contains the front surfaces and textures at rest, without animation or a back view." data-zh="拖动画面转动视角。根据图层部位估算深度。GLB 仅含正面静态曲面和纹理，不含动画和背面。"></p>
+</aside>
+</main>
+<footer><span data-en="Local preview · Embedded artwork" data-zh="本机预览 · 页面包含立绘"></span><span>See Through Studio</span></footer>
+<script>const scene=/*scene*/null,preferred="__LANG__";</script>
+<script>/*stage*/</script>
+</html>
