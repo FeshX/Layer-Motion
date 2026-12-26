@@ -39,13 +39,13 @@ public static class RenderCheck
             cam.orthographicSize=h/(2f*asset.PixelsPerUnit);
             rig.Advance(0);
             PrefabUtility.SaveAsPrefabAsset(obj,root+".prefab");
-            var folder=Path.GetFullPath("Temp/LayerMotion/"+id);
+            var folder=Path.GetFullPath("Library/LayerMotion/"+id);
             Directory.CreateDirectory(folder);
             Debug.Log("RENDER "+id+" ppu="+asset.PixelsPerUnit+" vertices="+obj.GetComponent<MeshFilter>().sharedMesh.vertexCount);
             bool preview=System.Environment.GetEnvironmentVariable("LM_DRAFT")=="1";
             for(int f=0;f<120;f++){
                 if(f>0)rig.Advance(1f/30);
-                if(preview && f!=0 && f!=20 && f!=34 && f!=76 && f!=87) continue;
+                if(preview && f%10!=0 && f!=15 && f!=34 && f!=76 && f!=87) continue;
                 cam.Render();
                 RenderTexture.active=target;
                 tex.ReadPixels(new Rect(0,0,w,h),0,0,false);

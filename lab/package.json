@@ -1,10 +1,14 @@
 {
   "name": "layer-motion-check",
+  "version": "0.2.0",
   "private": true,
   "license": "MIT",
   "type": "module",
   "scripts": {
-    "test": "node --test smoke.test.mjs",
+    "test": "node --test smoke.test.mjs wind.test.mjs easy/dynamics.test.mjs && python easy/test_host.py && python plugins/easy/test_adapter.py",
+    "easy": "python easy/run.py",
+    "easy:studio": "python easy/studio.py",
+    "easy:check": "python easy/run.py doctor --test",
     "demo": "node portrait.mjs ../demo/anger/input.png ../demo/anger/guide.json"
   },
   "dependencies": {

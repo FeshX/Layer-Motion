@@ -1,0 +1,8 @@
+{
+  "api": 1,
+  "id": "sheets",
+  "name": "图片审查",
+  "input": "directory",
+  "entry": "adapter.py",
+  "actions": ["status", "preview"]
+}

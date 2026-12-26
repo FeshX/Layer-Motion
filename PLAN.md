@@ -1,16 +1,16 @@
 # 从单图到游戏角色的本地工具方案
 
-2026-12-15 · 第二版 · [可复现实验](README.md) · [许可证清单](THIRD_PARTY.md)
+第三版 · [可复现实验](README.md) · [许可证清单](THIRD_PARTY.md)
 
-**建议在新建项目时提供两个常用模式，另设一个实验入口。** 用户先导入图片，选择“2D 木偶剪辑”或“2.5D 立绘”。两种模式共享图层修正、动作库和 Unity 导出。需要绕到角色背面时选“真 3D”，走独立流程。已有 PSD 或分层 PNG 可以跳过拆图。
+**三种模式共用参考图。** 2D 木偶与 2.5D 立绘共享图层修正、动作库和 Unity 导出。需要面捕和动态口型时选 EasyVtuberLive2D。已有匹配图层表的 PSD 可直接走边缘检查和蒸馏。
 
 | 选择 | 最适合 | 制作流程 | 交付限制 |
 | --- | --- | --- | --- |
 | 2D 木偶剪辑 | 剧情对话、手臂挥动、点头、镜头推拉 | 拖动关节 → 骨骼和换图 → 动作片段 → 多轨剪辑 | 可自由编辑时间轴。交互动作与整段过场分开导出 |
 | 2.5D 立绘 | 单图做出 Live2D 风格的转头、呼吸、眨眼和开口 | 校正脸和五官 → 参数化网格 → 预览滑杆 → 烘焙动作 | 有纵深错觉。首版只将选好的动作交给 Unity，保留参数母版 |
-| 真 3D 实验 | 环绕镜头、换视角、三维骨骼 | 单图重建 → 修网格和贴图 → 绑骨 → GLB | 背面来自估算，脸部表情和 VRM 另做，暂不承诺一键生成 |
+| 原生 Live2D | VTube Studio、动作追踪、连续口型 | 标注或分层 PSD → THA4 离线采样 → .moc3 和 .model3.json | 需要外接制作工具，适合正面立绘，无法绕到背面 |
 
-若验收要求是官方 `.cmo3`、`.moc3` 或 `.model3.json`，单独提供“交给 Cubism”选项。先交接分层原稿和命名表，用户在 Cubism 完成绑定与导出。用 [Cubism 文件类型](https://docs.live2d.com/zh-CHS/cubism-editor-manual/file-type-and-extension/)和 [SDK 许可](https://www.live2d.com/zh-CHS/sdk/license/)核对交付范围。
+运行时使用 `.model3.json` 加载 `.moc3` 和配套资源。需要可编辑 `.cmo3` 时另行交接分层原稿和命名表，在 Cubism Editor 中完成编辑。参见 [Cubism 文件类型](https://docs.live2d.com/zh-CHS/cubism-editor-manual/file-type-and-extension/)和 [SDK 许可](https://www.live2d.com/zh-CHS/sdk/license/)。
 
 ## 一、重新选型
 
@@ -31,7 +31,7 @@
 左侧图层树，中间画布，右侧随选中对象显示关节、部件、参数和待修问题。底部在“动作剪辑”和“参数关键帧”间切换。原图与重组图可叠加，拖动头、眼、嘴和肩部检查露底。允许从任意一步保存并继续。
 
 1. 平面图片先自动定位脸框、双眼、嘴和颈部，允许拖框重算。拆不出手臂时允许手工画蒙版、设置肩肘支点或换图。被遮住的内容需要补画或用外部工具补全。
-2. See-through 路径保留主 PSD、深度 PSD 与元数据，防止误读深度图。保留原始尺寸、推理缩放、补边和图层偏移。8 GB 显存机器优先测试[低显存路径](https://github.com/shitagaki-lab/see-through#low-vram-users)，与 3D 推理串行，单独验证峰值显存和速度。
+2. See-through 路径保留主 PSD、深度 PSD 与元数据，防止误读深度图。保留原始尺寸、推理缩放、补边和图层偏移。8 GB 显存机器优先测试[低显存路径](https://github.com/shitagaki-lab/see-through#low-vram-users)，与 THA4 推理串行，单独验证峰值显存和速度。
 3. 统一存储 `layers.json` 与透明 PNG。每个部件记录稳定 ID、语义、角色自身左右、画布矩形、层序、锚点、遮罩、来源、文件哈希与人工锁定状态。分层重跑只替换未锁定的结果。未知部件进入待分类列表，不能静默丢弃。
 4. Lobe 的 `eye_l` 在测试图里位于画面左侧，映射到 Iki 的 `eye_R`。See-through 的 `eyewhite`、`irides`、`eyelash` 和 `eyebrow` 分别映射到眼白、虹膜、睫毛和眉毛，先确认左右。剔除全透明占位层。只有嘴线时提示补开口、口腔或换图。衣物和躯干可合成绑定用副本，原件保持可编辑。
 
@@ -51,7 +51,11 @@
 
 **实时交互交付**　如果游戏需要任意视线跟随、连续口型或多个参数同时作用，另做 Unity 参数驱动器。先验证转头和口型组合的插值误差，达标后再加物理。固定片段无法覆盖的姿态继续留在母版。要求官方格式时走 Cubism 分支。
 
-### 实验模式 C　真实三维
+### 模式 C　原生 Live2D
+
+[原生模型工作流](lab/easy/README.md)通过[插件清单](lab/plugins/README.md)分派桌面和 Agent 命令。制作插件作为独立进程运行，用户自行配置 Easy、THA4 和运行库。通用图片默认手工回填。已有 PSD 可直接做边缘和分层检查。编译后检查姿态、眼口、物理和 VTS 模拟报告。公开版内置静态审查图浏览，实时预览可用自备脚本扩展。[独立弹簧](lab/easy/MOTION.md)用于展示和交互预演，模型内物理由外接工具生成。
+
+### 后续实验　从单图重建网格
 
 候选为 [TripoSR](https://github.com/VAST-AI-Research/TripoSR) 单图转静态网格 → 人工检查背面、薄片与手指 → [Mesh2Motion](https://github.com/Mesh2Motion/mesh2motion-app) 对齐骨架和动作 → [UniVRM / UniGLTF](https://github.com/vrm-c/UniVRM) 导入 Unity。TripoSR 的[权重卡](https://huggingface.co/stabilityai/TripoSR)标注 MIT。先验证 GLB 的材质、缩放和关节。制作 VRM 还要检查人形骨骼、表情和元数据。该分支未运行。
 
@@ -88,11 +92,11 @@ https://github.com/jaisurya-dev-art/rigby2d.git?path=/runtimes/unity/com.rigby2d
 
 误差比较的是各自 Iki 模型和 C# 回读结果。它衡量转换精度，不能用来衡量拆层准确率或画面质量。两组转头网格都触发二进制 `.skel` 拓扑警告，当前仅交付 JSON。
 
-**真实插画测试**　[《愤怒入场》实测](demo/anger/README.md)使用人工校正的 8 层素材。两种动作都已在 Unity 6000.3.24f1 中渲染并通过 Prefab 播放检查。自动识别把上衣当成脸，实际制作仍需校正。See-through 推理、真三维和桌面界面待实现。
+**真实插画测试**　[《愤怒入场》实测](demo/anger/README.md)使用人工校正的 15 层素材。两种平面动作已在 Unity 6000.3.24f1 中渲染并通过 Prefab 播放检查。自动识别把上衣当成脸，实际制作仍需校正。原生 Live2D 在本机由 Web 版 Core 测试，未在 Unity 嵌入 Cubism SDK。See-through 推理、单图重建网格和统一桌面界面待实现。
 
 ## 五、开发顺序
 
 1. **先做 Unity 验收场景。** 导入上述两组包，在目标 Unity 版本下检查 UV、透明边缘、遮挡、转头和循环。替换贴图再导入，检查 Prefab 引用。网格渲染若有问题，先保留 2D 动作和 2.5D 序列帧输出。
 2. **实现剪辑与拆层校正。** 选择有授权的三类测试图，分别是透明底正脸、刘海遮眼、手臂遮挡。每类用原 PSD 与合成图并行制作，记录修正次数、耗时和缺层。验收六秒对话剪辑可保存、重开和导出。
 3. **加入参数母版和动作烘焙。** 以左右转头叠加眨眼或开口为验收样例。比较中间帧像素、网格穿插、包体和播放帧率。需要实时追踪时再实现参数驱动。
-4. **开放外部适配器和 Agent。** 加入 See-through 结果导入、可选本地执行和批量任务。先跑通无 GPU 的默认路径，再单独排期真 3D。发布前复核[第三方条款](THIRD_PARTY.md)。
+4. **扩展外部适配器和 Agent。** 在 Easy 的本地命令行之外，加入 See-through 结果导入、可选本地执行和批量任务。单图重建网格单独排期。发布前复核[第三方条款](THIRD_PARTY.md)。

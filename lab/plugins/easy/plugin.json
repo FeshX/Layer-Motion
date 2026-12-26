@@ -1,0 +1,10 @@
+{
+  "api": 1,
+  "id": "easy",
+  "name": "EasyVtuberLive2D",
+  "entry": "adapter.py",
+  "actions": [
+    "setup", "doctor", "image", "plan", "ownership", "bangs", "layers",
+    "psd", "build", "status", "preview", "pack"
+  ]
+}
